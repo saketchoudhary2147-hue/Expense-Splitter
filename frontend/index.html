@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#050912" id="metaThemeColor" />
+  <title>RoorkeeSplit — IIT-R Hostel Expense Splitter</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("roorkeesplit_theme");
+        var theme = saved === "light" || saved === "dark" ? saved : "dark";
+        document.documentElement.setAttribute("data-theme", theme);
+        var meta = document.getElementById("metaThemeColor");
+        if (meta) meta.setAttribute("content", theme === "dark" ? "#050912" : "#dce8f5");
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css?v=liquid3d2" />
+</head>
+<body>
+  <div class="liquid-canvas" aria-hidden="true">
+    <canvas id="liquid3dCanvas" class="liquid-3d-canvas"></canvas>
+    <div class="liquid-mesh"></div>
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <span>₹</span>
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <span class="brand-title">RoorkeeSplit</span>
+            <span class="brand-tag">IIT-R</span>
+          </div>
+          <div class="brand-sub">Hostel, Mess &amp; Trip Live Ledger</div>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button id="liveStatusPill" class="live-pill hidden" type="button" title="Live real-time sync active — click to refresh now">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span id="liveStatusText">Live</span>
+        </button>
+
+        <button id="themeToggleBtn" class="theme-toggle" type="button" aria-label="Toggle dark or light theme" title="Switch Dark / Light mode">
+          <span class="theme-icon theme-icon-sun" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+          </span>
+          <span class="theme-icon theme-icon-moon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </span>
+          <span id="themeToggleLabel" class="theme-label">Dark</span>
+        </button>
+
+        <div id="userActions" class="user-actions hidden">
+          <button id="profileBtn" class="user-pill" type="button" title="Edit profile &amp; UPI ID">
+            <span id="userAvatar" class="user-avatar">A</span>
+            <span id="userNamePill" class="user-name-pill">User</span>
+          </button>
+          <button id="logoutBtn" class="btn btn-secondary btn-sm" type="button">Log Out</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Authentication View -->
+  <main id="authView" class="auth-shell">
+    <section class="hero-card">
+      <div class="hero-badge">
+        <span class="live-dot" aria-hidden="true"></span>
+        IIT-R Hostel Edition · Live Paise Ledger
+      </div>
+      <h1>Split hostel bills without messy WhatsApp math.</h1>
+      <p class="hero-copy">
+        Built for Rajendra Bhawan rooms, Tapri chai runs, Rishikesh weekend trips, and club fests.
+        Track every rupee in real time and collapse tangled group debts into minimal transfers.
+      </p>
+
+      <div class="hero-metrics">
+        <div class="hero-metric">
+          <div class="hero-metric-val">₹0.00</div>
+          <div class="hero-metric-lbl">Rounding Drift</div>
+        </div>
+        <div class="hero-metric">
+          <div class="hero-metric-val">Max-Heap</div>
+          <div class="hero-metric-lbl">Min Transfers</div>
+        </div>
+        <div class="hero-metric">
+          <div class="hero-metric-val">Live SSE</div>
+          <div class="hero-metric-lbl">Instant Sync</div>
+        </div>
+      </div>
+
+      <ul class="hero-list">
+        <li>
+          <span class="hero-check" aria-hidden="true">✓</span>
+          <span>Exact integer-paise arithmetic — balances always sum to <strong>₹0.00</strong></span>
+        </li>
+        <li>
+          <span class="hero-check" aria-hidden="true">✓</span>
+          <span>Greedy Settle-Up simplifies tangled roommate debts into 2–3 transfers</span>
+        </li>
+        <li>
+          <span class="hero-check" aria-hidden="true">✓</span>
+          <span>Instant UPI deep links (<code>upi://pay?...</code>) &amp; one-click CSV export</span>
+        </li>
+      </ul>
+
+      <button id="demoLoginBtn" class="btn demo-cta btn-block" type="button">
+        <span>Try Pre-Loaded IIT-R Demo Workspace (Arjun Mehta)</span>
+        <span aria-hidden="true">→</span>
+      </button>
+    </section>
+
+    <section class="auth-card">
+      <div class="auth-card-head">
+        <h2>Welcome to RoorkeeSplit</h2>
+        <p>Sign in or create your campus ledger account in seconds.</p>
+      </div>
+
+      <div class="segmented">
+        <button id="authTabLogin" class="seg-btn active" type="button">Log In</button>
+        <button id="authTabSignup" class="seg-btn" type="button">Sign Up</button>
+      </div>
+
+      <form id="loginForm">
+        <div class="field">
+          <label for="loginEmail">Email</label>
+          <input id="loginEmail" class="input" type="email" required placeholder="arjun@iitr.ac.in" autocomplete="email" />
+        </div>
+        <div class="field">
+          <label for="loginPassword">Password</label>
+          <div class="input-with-action">
+            <input id="loginPassword" class="input" type="password" required placeholder="Enter password" autocomplete="current-password" />
+            <button class="pw-toggle" type="button" data-toggle-pw="loginPassword" aria-label="Show password">Show</button>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-block" type="submit">Log In</button>
+      </form>
+
+      <form id="signupForm" class="hidden">
+        <div class="field">
+          <label for="signupName">Full Name</label>
+          <input id="signupName" class="input" type="text" required minlength="2" placeholder="Arjun Mehta" autocomplete="name" />
+        </div>
+        <div class="field">
+          <label for="signupEmail">Email</label>
+          <input id="signupEmail" class="input" type="email" required placeholder="arjun@iitr.ac.in" autocomplete="email" />
+        </div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="signupBhawan">Bhawan / Hostel (Optional)</label>
+            <input id="signupBhawan" class="input" type="text" placeholder="Rajendra Bhawan" />
+          </div>
+          <div class="field">
+            <label for="signupUpi">UPI ID (Optional)</label>
+            <input id="signupUpi" class="input" type="text" placeholder="arjun@okicici" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="signupPassword">Password (min 6 chars)</label>
+          <div class="input-with-action">
+            <input id="signupPassword" class="input" type="password" required minlength="6" placeholder="Create password" autocomplete="new-password" />
+            <button class="pw-toggle" type="button" data-toggle-pw="signupPassword" aria-label="Show password">Show</button>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-block" type="submit">Create Account</button>
+      </form>
+    </section>
+  </main>
+
+  <!-- Main Authenticated Workspace -->
+  <main id="appView" class="app-layout hidden">
+    <aside class="sidebar-stack">
+      <section class="card net-summary-card">
+        <div class="net-summary-top">
+          <span class="net-summary-label">Overall Net Balance</span>
+          <span id="overallGroupCount" class="badge badge-primary">0 groups</span>
+        </div>
+        <div id="overallNetValue" class="net-summary-value">₹0.00</div>
+        <div id="overallNetSub" class="net-summary-sub">Across all your groups</div>
+      </section>
+
+      <section class="card sidebar-card">
+        <div class="sidebar-head">
+          <h2>Your Groups</h2>
+          <span id="sidebarGroupBadge" class="count-pill">0</span>
+        </div>
+        <div class="sidebar-actions">
+          <button id="openCreateGroupBtn" class="btn btn-primary btn-sm" type="button">+ New Group</button>
+          <button id="openJoinGroupBtn" class="btn btn-secondary btn-sm" type="button">Join Code</button>
+        </div>
+        <div class="sidebar-search-wrap">
+          <input id="groupSearchInput" class="input input-sm" type="search" placeholder="Search groups..." aria-label="Search groups" />
+        </div>
+        <div id="groupList" class="group-list"></div>
+      </section>
+    </aside>
+
+    <section class="workspace">
+      <div id="noGroupSelected" class="card empty-state">
+        <div class="empty-icon" aria-hidden="true">₹</div>
+        <h3>No group selected yet</h3>
+        <p>Create a hostel room, mess, trip, or club group—or join one with a 6-character invite code.</p>
+      </div>
+
+      <div id="groupDetailPanel" class="hidden">
+        <div class="card group-header-card">
+          <div class="group-header-top">
+            <div class="group-title-block">
+              <div class="group-title-row">
+                <h1 id="groupTitle" class="group-title">Group Name</h1>
+                <span id="groupCategoryBadge" class="badge badge-primary">HOSTEL</span>
+              </div>
+              <div class="group-meta-row">
+                <div id="groupMembersAvatars" class="avatar-stack" aria-hidden="true"></div>
+                <span id="groupMemberCount">0 members</span>
+                <button id="copyInviteBtn" class="invite-chip" type="button" title="Copy invite code">
+                  <span>Code:</span>
+                  <span id="groupInviteCode">------</span>
+                  <span class="copy-hint">Copy</span>
+                </button>
+              </div>
+            </div>
+            <div class="group-toolbar">
+              <button id="openAddMemberBtn" class="btn btn-secondary btn-sm" type="button">+ Member</button>
+              <button id="exportCsvBtn" class="btn btn-secondary btn-sm" type="button">Export CSV</button>
+              <button id="openAddExpenseBtn" class="btn btn-primary btn-sm" type="button">+ Add Expense</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-box">
+              <div class="kpi-head">
+                <span class="kpi-label">Total Group Spend</span>
+                <span class="kpi-chip">INR</span>
+              </div>
+              <div id="kpiTotalSpend" class="kpi-value">₹0.00</div>
+              <div id="kpiExpenseCount" class="kpi-sub">0 expenses</div>
+            </div>
+            <div class="kpi-box kpi-box-balance">
+              <div class="kpi-head">
+                <span class="kpi-label">Your Net Balance</span>
+                <span class="kpi-chip">YOU</span>
+              </div>
+              <div id="kpiMyBalance" class="kpi-value">₹0.00</div>
+              <div id="kpiMyStatus" class="kpi-sub">Settled</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-head">
+                <span class="kpi-label">Settle-Up Simplification</span>
+                <span class="kpi-chip">HEAP</span>
+              </div>
+              <div id="kpiSimplification" class="kpi-value">0 → 0</div>
+              <div id="kpiSimplificationSub" class="kpi-sub">Minimum transfers needed</div>
+            </div>
+          </div>
+
+          <div id="categoryBreakdownWrap" class="category-breakdown hidden">
+            <div class="breakdown-head">
+              <span class="breakdown-title">Spend Breakdown by Category</span>
+              <span id="breakdownTotalLabel" class="breakdown-sub"></span>
+            </div>
+            <div id="categoryBar" class="category-bar" role="img" aria-label="Category spending breakdown"></div>
+            <div id="categoryLegend" class="category-legend"></div>
+          </div>
+        </div>
+
+        <div class="card workspace-tabs-card">
+          <div class="tabs-header-row">
+            <div class="tabs-bar">
+              <button class="tab-btn active" data-tab="ledger" type="button">
+                <span>Ledger</span>
+                <span id="tabCountLedger" class="tab-count">0</span>
+              </button>
+              <button class="tab-btn" data-tab="balances" type="button">
+                <span>Balances</span>
+                <span id="tabCountBalances" class="tab-count">0</span>
+              </button>
+              <button class="tab-btn" data-tab="settle" type="button">
+                <span>Settle-Up Plan</span>
+                <span id="tabCountSettle" class="tab-count">0</span>
+              </button>
+            </div>
+            <div class="sync-meta">
+              <span id="lastSyncedLabel" class="sync-time">Synced just now</span>
+              <button id="manualRefreshBtn" class="icon-btn-sm" type="button" title="Refresh group now" aria-label="Refresh group">↻</button>
+            </div>
+          </div>
+
+          <div id="tabLedger" class="tab-body">
+            <div class="ledger-controls">
+              <input id="ledgerSearchInput" class="input input-sm" type="search" placeholder="Search bills, notes, or payer..." aria-label="Search ledger" />
+              <div id="ledgerFilterBar" class="filter-chips"></div>
+            </div>
+            <div id="ledgerList" class="ledger-list"></div>
+          </div>
+
+          <div id="tabBalances" class="tab-body hidden">
+            <div id="balanceList" class="balance-list"></div>
+            <div id="zeroSumCheck" class="zero-sum-note"></div>
+          </div>
+
+          <div id="tabSettle" class="tab-body hidden">
+            <div id="settleBanner" class="info-banner"></div>
+            <div class="settle-grid">
+              <div>
+                <h3 class="section-heading">Simplified Settle-Up Plan</h3>
+                <div id="simplifiedDebtList" class="transfer-list"></div>
+              </div>
+              <div>
+                <h3 class="section-heading">Before Simplification (Raw Debts)</h3>
+                <div id="rawDebtList" class="transfer-list"></div>
+
+                <div class="custom-settle-box">
+                  <h4>Record Custom Settlement</h4>
+                  <form id="customSettlementForm">
+                    <div class="form-grid-2">
+                      <div class="field">
+                        <label for="settleFrom">Paid By</label>
+                        <select id="settleFrom" class="select" required></select>
+                      </div>
+                      <div class="field">
+                        <label for="settleTo">Paid To</label>
+                        <select id="settleTo" class="select" required></select>
+                      </div>
+                    </div>
+                    <div class="form-grid-2">
+                      <div class="field">
+                        <label for="settleAmount">Amount (₹)</label>
+                        <input id="settleAmount" class="input" type="number" step="0.01" min="0.01" required placeholder="250.00" />
+                      </div>
+                      <div class="field">
+                        <label for="settleDate">Date</label>
+                        <input id="settleDate" class="input" type="date" />
+                      </div>
+                    </div>
+                    <button class="btn btn-soft btn-block btn-sm" type="submit">Record Payment</button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Create Group Modal -->
+  <div id="createGroupModal" class="modal-backdrop hidden">
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="createGroupModalTitle">
+      <div class="modal-head">
+        <h3 id="createGroupModalTitle">Create New Group</h3>
+        <button class="icon-close" data-close-modal="createGroupModal" type="button" aria-label="Close">✕</button>
+      </div>
+      <form id="createGroupForm">
+        <div class="field">
+          <label for="newGroupName">Group Name</label>
+          <input id="newGroupName" class="input" type="text" required minlength="2" placeholder="Rajendra Bhawan Room 214" />
+        </div>
+        <div class="field">
+          <label for="newGroupCategory">Category</label>
+          <select id="newGroupCategory" class="select">
+            <option value="hostel">Hostel Room / Wing</option>
+            <option value="mess">Mess / Canteen</option>
+            <option value="trip">Weekend Trip</option>
+            <option value="club">Club / Fest Event</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="newGroupEmails">Add Registered Friend Emails (comma-separated, optional)</label>
+          <input id="newGroupEmails" class="input" type="text" placeholder="kavya@iitr.ac.in, rohan@iitr.ac.in" />
+        </div>
+        <button class="btn btn-primary btn-block" type="submit">Create Group</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Join Group Modal -->
+  <div id="joinGroupModal" class="modal-backdrop hidden">
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="joinGroupModalTitle">
+      <div class="modal-head">
+        <h3 id="joinGroupModalTitle">Join Group via Invite Code</h3>
+        <button class="icon-close" data-close-modal="joinGroupModal" type="button" aria-label="Close">✕</button>
+      </div>
+      <form id="joinGroupForm">
+        <div class="field">
+          <label for="joinInviteCode">6-Character Invite Code</label>
+          <input id="joinInviteCode" class="input mono-input" type="text" required minlength="4" maxlength="16" placeholder="RJB214" style="text-transform: uppercase;" />
+        </div>
+        <button class="btn btn-primary btn-block" type="submit">Join Group</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Member Modal -->
+  <div id="addMemberModal" class="modal-backdrop hidden">
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="addMemberModalTitle">
+      <div class="modal-head">
+        <h3 id="addMemberModalTitle">Add Member to Group</h3>
+        <button class="icon-close" data-close-modal="addMemberModal" type="button" aria-label="Close">✕</button>
+      </div>
+      <form id="addMemberForm">
+        <div class="field">
+          <label for="memberEmail">Friend's Email</label>
+          <input id="memberEmail" class="input" type="email" required placeholder="rohan@iitr.ac.in" />
+        </div>
+        <div class="field">
+          <label for="memberName">Name (needed if they haven't signed up yet)</label>
+          <input id="memberName" class="input" type="text" placeholder="Rohan Verma" />
+        </div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="memberBhawan">Bhawan (Optional)</label>
+            <input id="memberBhawan" class="input" type="text" placeholder="Govind Bhawan" />
+          </div>
+          <div class="field">
+            <label for="memberUpi">UPI ID (Optional)</label>
+            <input id="memberUpi" class="input" type="text" placeholder="rohan@oksbi" />
+          </div>
+        </div>
+        <button class="btn btn-primary btn-block" type="submit">Add to Group</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add / Edit Expense Modal -->
+  <div id="expenseModal" class="modal-backdrop hidden">
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="expenseModalTitle">
+      <div class="modal-head">
+        <h3 id="expenseModalTitle">Add Expense</h3>
+        <button class="icon-close" data-close-modal="expenseModal" type="button" aria-label="Close">✕</button>
+      </div>
+      <form id="expenseForm">
+        <input id="editingExpenseId" type="hidden" value="" />
+        <div class="field">
+          <label for="expTitle">Description</label>
+          <input id="expTitle" class="input" type="text" required placeholder="Tapri Chai &amp; Maggi" />
+        </div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="expAmount">Total Amount (₹)</label>
+            <input id="expAmount" class="input" type="number" step="0.01" min="0.01" required placeholder="360.00" />
+          </div>
+          <div class="field">
+            <label for="expCategory">Category</label>
+            <select id="expCategory" class="select">
+              <option value="canteen">Canteen / Tapri</option>
+              <option value="mess">Mess / Food</option>
+              <option value="groceries">Room Groceries</option>
+              <option value="travel">Trip / Auto / Cab</option>
+              <option value="utilities">Wi-Fi / Electricity</option>
+              <option value="club">Club / Event</option>
+              <option value="general">General</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="expPaidBy">Paid By</label>
+            <select id="expPaidBy" class="select" required></select>
+          </div>
+          <div class="field">
+            <label for="expDate">Date</label>
+            <input id="expDate" class="input" type="date" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="split-label-row">
+            <label>Split Method</label>
+            <button id="toggleAllParticipantsBtn" class="text-action-btn" type="button">Select All</button>
+          </div>
+          <div class="segmented three" style="margin-bottom: 8px;">
+            <button class="seg-btn active" data-split-type="equal" type="button">Equal</button>
+            <button class="seg-btn" data-split-type="exact" type="button">Exact ₹</button>
+            <button class="seg-btn" data-split-type="percentage" type="button">Percent %</button>
+          </div>
+          <div id="splitMembersBox" class="split-members-box"></div>
+          <div id="splitLiveBar" class="split-live-bar"></div>
+        </div>
+
+        <div class="field">
+          <label for="expNotes">Notes (Optional)</label>
+          <input id="expNotes" class="input" type="text" placeholder="Late night coding session snacks" />
+        </div>
+
+        <button id="saveExpenseBtn" class="btn btn-primary btn-block" type="submit">Save Expense</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Profile / UPI Modal -->
+  <div id="profileModal" class="modal-backdrop hidden">
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+      <div class="modal-head">
+        <h3 id="profileModalTitle">Your Profile &amp; UPI Settings</h3>
+        <button class="icon-close" data-close-modal="profileModal" type="button" aria-label="Close">✕</button>
+      </div>
+      <form id="profileForm">
+        <div class="field">
+          <label for="profName">Full Name</label>
+          <input id="profName" class="input" type="text" required minlength="2" />
+        </div>
+        <div class="field">
+          <label for="profBhawan">Bhawan / Hostel</label>
+          <input id="profBhawan" class="input" type="text" placeholder="Rajendra Bhawan" />
+        </div>
+        <div class="field">
+          <label for="profUpi">UPI ID (for one-tap Settle-Up links)</label>
+          <input id="profUpi" class="input" type="text" placeholder="arjun@okicici" />
+        </div>
+        <button class="btn btn-primary btn-block" type="submit">Save Profile</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="/static/config.js?v=liquid3d2"></script>
+  <script src="/static/liquid3d.js?v=liquid3d2"></script>
+  <script src="/static/app.js?v=liquid3d2"></script>
+</body>
+</html>

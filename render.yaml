@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: roorkeesplit-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGINS
+        value: "*"
+      - key: DB_PATH
+        value: data/roorkee_split.db
