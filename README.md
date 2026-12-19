@@ -4,6 +4,9 @@ A clean, fast, full-stack Splitwise-style web app tailored for IIT Roorkee hoste
 
 Built with **FastAPI + SQLite + Responsive HTML/CSS/Vanilla JS** — using **exact integer paise** arithmetic (`₹1 = 100 paise`) so balances always sum to `₹0.00`, and a **greedy max-heap debt-simplification algorithm** that minimizes total transfers.
 
+> **Live Website:** [https://expense-splitter-96sj.onrender.com](https://expense-splitter-96sj.onrender.com)  
+> *(Hosted on Render's free tier — first load after idle may take ~1 minute to wake up. Click **Try Pre-Loaded IIT-R Demo Workspace** on the login page to explore immediately.)*
+
 ---
 
 ## Features Covered Across the 4-Week Roadmap
@@ -91,6 +94,8 @@ expance spilter/
 ## Deploying Live (Week 4)
 
 ### Option A — Single Full-Stack Deploy on Render (Easiest)
+Live deployment: **[https://expense-splitter-96sj.onrender.com](https://expense-splitter-96sj.onrender.com)**
+
 1. Push this repository to GitHub.
 2. Create a new **Web Service** on [Render](https://render.com) connected to your repo (it will auto-detect [render.yaml](render.yaml)).
 3. Add a persistent disk mounted at `/opt/render/project/src/data` if you want SQLite data to persist across restarts, or migrate to Supabase/Postgres using [docs/supabase_schema.sql](docs/supabase_schema.sql).
