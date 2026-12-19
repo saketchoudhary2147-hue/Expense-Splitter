@@ -102,8 +102,14 @@ expance spilter/
 
 ---
 
-## 2-Minute Demo Video Script
-1. **0:00–0:25**: Open the app on mobile/desktop view, click **Try Pre-Loaded IIT-R Demo Workspace** (or show signup + creating a new group + invite code).
-2. **0:25–1:05**: Open *Rajendra Bhawan Room 214*, add a new bill using **Equal**, **Exact ₹**, and **Percentage %** splits, showing live remainder validation and immediate balance updates.
-3. **1:05–1:40**: Open the **Settle-Up Plan** tab, highlight how raw pairwise debts collapse into minimal transfers via greedy max-heap simplification, click **Pay via UPI** / **Record Settlement**, and watch balances go to `₹0.00`.
-4. **1:40–2:00**: Click **Export CSV** and briefly show the relational SQLite schema & passing `pytest` suite.
+## 2-Minute Demo Video
+
+Watch the full 2-minute live walkthrough of RoorkeeSplit: **[docs/demo.mp4](docs/demo.mp4)** (`1280×720`, H.264 MP4).
+
+<video src="docs/demo.mp4" controls width="100%"></video>
+
+1. **0:00–0:22**: Landing screen with 3D iOS Liquid Glass UI, Dark/Light mode toggle, and 1-click **Try Pre-Loaded IIT-R Demo Workspace**.
+2. **0:22–0:42**: Cross-group net balance overview, switching into *Rajendra Bhawan Room 214* (`RJB214`), category breakdown bar, and live ledger search.
+3. **0:42–1:18**: Logging bills using **Equal**, **Exact ₹**, and **Percentage %** splits with live remainder/total validation.
+4. **1:18–1:38**: **Balances** visualization (`₹0.00` zero-sum verified) and **Settle-Up Plan** greedy max-heap debt simplification + one-tap settlement recording.
+5. **1:38–2:02**: **Export CSV**, real-time **Live SSE Sync** as a roommate adds an expense remotely without refreshing, and final Dark/Light showcase.
